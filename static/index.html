@@ -29,7 +29,7 @@ aside{border-left:3px solid var(--a);padding-left:16px}
   <select id="city"><option>Bengaluru<option>Mumbai<option>Delhi<option>Hyderabad<option>Chennai<option>Pune</select>
   <input id="al" placeholder="Allergies (comma separated)"><input id="budget" type="number" placeholder="Budget ₹" style="width:100px">
   <input id="address" placeholder="Delivery address">
-  <button onclick="go('signup')">Sign up</button><button class="sec" onclick="go('login')">Log in</button>
+  <button onclick="go('signup')">Sign up</button><button class="sec" onclick="go('login')">Log in</button><button class="sec" onclick="demo()" title="Instant demo user">Quick Demo</button>
 </div>
 <main>
   <section>
@@ -63,15 +63,26 @@ const add=(t,c)=>{const p=document.createElement('p');p.textContent=t;p.classNam
 const addTool=(e)=>{const d=document.createElement('details');d.className='t';const s=document.createElement('summary');s.textContent=`Tool: ${e.name} ${e.args||''}`;const pre=document.createElement('pre');pre.textContent=e.result||'';d.append(s,pre);$('log').append(d);$('log').scrollTop=1e9};
 const api=(u,b)=>fetch(u,{method:b?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:b&&JSON.stringify(b)});
 
+async function afterAuth(){
+  $('auth').hidden=true;
+  const p=await(await api('/api/profile')).json();
+  $('prof').hidden=false;$('prof').textContent=`${p.diet} • ${p.city}${p.allergens.length?' • no '+p.allergens.join(', '):''}${p.budget?' • ₹'+p.budget:''}`;
+  add('Signed in. What would you like to eat?');cart();
+}
+
+async function demo(){
+  const al=$('al').value.split(',').map(x=>x.trim()).filter(Boolean);
+  const r=await(await api('/api/eval/token',{diet:$('diet').value,city:$('city').value,allergens:al.length?al:['peanut'],budget:+$('budget').value||500})).json();
+  if(!r.token)return add(r.error||'Demo failed');
+  token=r.token;await afterAuth();
+}
+
 async function go(kind){
   const b={email:$('email').value,password:$('pw').value};
   if(kind=='signup')Object.assign(b,{diet:$('diet').value,city:$('city').value,address:$('address').value,budget:+$('budget').value||null,allergens:$('al').value.split(',').map(x=>x.trim()).filter(Boolean)});
   const r=await(await api('/api/'+kind,b)).json();
   if(!r.token)return add(r.error||'Auth failed');
-  token=r.token;$('auth').hidden=true;
-  const p=await(await api('/api/profile')).json();
-  $('prof').hidden=false;$('prof').textContent=`${p.diet} • ${p.city}${p.allergens.length?' • no '+p.allergens.join(', '):''}${p.budget?' • ₹'+p.budget:''}`;
-  add('Signed in. What would you like to eat?');cart();
+  token=r.token;await afterAuth();
 }
 
 async function setQty(id,qty){await api('/api/cart',{dish_id:id,quantity:qty});cart()}
