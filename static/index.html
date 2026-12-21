@@ -1,0 +1,109 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggy Genie</title>
+<style>
+:root{color-scheme:light dark;--a:#d81b60;--l:#8884;--bg:#8881}
+body{font:15px/1.5 'Segoe UI',system-ui,sans-serif;margin:0 auto;max-width:1020px;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+h1{color:var(--a);margin:0}
+#prof{font-size:13px;opacity:.85;background:var(--bg);padding:4px 10px;border-radius:999px}
+main{display:grid;grid-template-columns:2fr 1fr;gap:24px}@media(max-width:700px){main{display:block}}
+#log{height:56vh;overflow:auto;border-block:1px solid var(--l);padding:8px 0}
+.msg{margin:8px 0;white-space:pre-wrap}.u{color:var(--a);font-weight:600}
+details.t{font-size:12.5px;opacity:.78;background:var(--bg);padding:4px 8px;border-radius:6px;margin:4px 0}
+details.t summary{cursor:pointer;font-family:monospace}
+details.t pre{margin:4px 0 0;white-space:pre-wrap;word-break:break-word;font-size:12px}
+.s{font-size:13px;color:#2e7d32;font-weight:600;margin:6px 0}
+input,select,button{font:inherit;padding:7px 10px;margin:4px 2px;border:1px solid var(--l);border-radius:6px;background:transparent}
+button{cursor:pointer;background:var(--a);color:#fff;border-color:var(--a)}
+button.sec{background:transparent;color:inherit;border-color:var(--l);padding:2px 7px;font-size:12px}
+aside{border-left:3px solid var(--a);padding-left:16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px;margin:6px 0}
+.warn{color:#e65100;font-size:13px;font-weight:600}
+#orders{margin-top:16px;padding-top:12px;border-top:1px solid var(--l);font-size:13.5px}
+</style>
+<header><h1>Twiggy Genie</h1><div id="prof" hidden></div></header>
+<div id="auth">
+  <input id="email" placeholder="Email"><input id="pw" type="password" placeholder="Password">
+  <select id="diet"><option>veg<option>jain<option>eggetarian<option>nonveg</select>
+  <select id="city"><option>Bengaluru<option>Mumbai<option>Delhi<option>Hyderabad<option>Chennai<option>Pune</select>
+  <input id="al" placeholder="Allergies (comma separated)"><input id="budget" type="number" placeholder="Budget ₹" style="width:100px">
+  <input id="address" placeholder="Delivery address">
+  <button onclick="go('signup')">Sign up</button><button class="sec" onclick="go('login')">Log in</button>
+</div>
+<main>
+  <section>
+    <div id="log" aria-live="polite"></div>
+    <div style="display:flex;gap:6px;margin-top:8px">
+      <input id="msg" placeholder="Spicy veg under ₹300 in 30 mins" style="flex:1">
+      <button onclick="send()">Send</button>
+    </div>
+  </section>
+  <aside>
+    <h2>Your cart</h2>
+    <div id="cart">Empty</div>
+    <div id="orders" hidden><h3>Live order</h3><div id="ord"></div></div>
+  </aside>
+</main>
+<script>
+let token, activeOrder;
+const $=id=>document.getElementById(id);
+const add=(t,c)=>{const p=document.createElement('p');p.textContent=t;p.className='msg '+(c||'');$('log').append(p);$('log').scrollTop=1e9};
+const addTool=(e)=>{const d=document.createElement('details');d.className='t';const s=document.createElement('summary');s.textContent=`Tool: ${e.name} ${e.args||''}`;const pre=document.createElement('pre');pre.textContent=e.result||'';d.append(s,pre);$('log').append(d);$('log').scrollTop=1e9};
+const api=(u,b)=>fetch(u,{method:b?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:b&&JSON.stringify(b)});
+
+async function go(kind){
+  const b={email:$('email').value,password:$('pw').value};
+  if(kind=='signup')Object.assign(b,{diet:$('diet').value,city:$('city').value,address:$('address').value,budget:+$('budget').value||null,allergens:$('al').value.split(',').map(x=>x.trim()).filter(Boolean)});
+  const r=await(await api('/api/'+kind,b)).json();
+  if(!r.token)return add(r.error||'Auth failed');
+  token=r.token;$('auth').hidden=true;
+  const p=await(await api('/api/profile')).json();
+  $('prof').hidden=false;$('prof').textContent=`${p.diet} • ${p.city}${p.allergens.length?' • no '+p.allergens.join(', '):''}${p.budget?' • ₹'+p.budget:''}`;
+  add('Signed in. What would you like to eat?');cart();
+}
+
+async function setQty(id,qty){await api('/api/cart',{dish_id:id,quantity:qty});cart()}
+
+async function cart(){
+  const c=await(await api('/api/cart')).json();
+  if(!c.items||!c.items.length){$('cart').textContent='Empty';return}
+  $('cart').innerHTML=c.items.map(i=>`<div class="row"><span>${i.qty} × ${i.name}<br><small>₹${i.price*i.qty} • ${i.eta_minutes}m</small></span><span><button class="sec" onclick="setQty('${i.id}',${i.qty-1})">-</button><button class="sec" onclick="setQty('${i.id}',${i.qty+1})">+</button></span></div>`).join('')+
+    `<hr><b>Total ₹${c.total}</b>`+(c.over_budget?'<div class="warn">Over your default budget</div>':'');
+}
+
+async function streamOrder(oid){
+  if(activeOrder===oid)return;activeOrder=oid;$('orders').hidden=false;
+  const rd=(await api(`/api/orders/${oid}/stream`)).body.getReader(),dec=new TextDecoder();let buf='';
+  for(;;){
+    const{value,done}=await rd.read();if(done)break;
+    buf+=dec.decode(value,{stream:true});const parts=buf.split('\n\n');buf=parts.pop();
+    for(const p of parts){
+      if(!p.startsWith('data: '))continue;
+      const o=JSON.parse(p.slice(6));
+      const canCancel=o.status==='PLACED'||o.status==='ACCEPTED';
+      $('ord').innerHTML=`Order #${o.order_id}: <b>${o.status}</b> (₹${o.total})`+(canCancel?` <button class="sec" onclick="cancelOrd(${o.order_id})">Cancel</button>`:'');
+      add(`Order #${o.order_id} status: ${o.status}`,'s');
+    }
+  }
+}
+
+async function cancelOrd(oid){const o=await(await api(`/api/orders/${oid}/cancel`,{})).json();if(o.status)add(`Order #${o.order_id}: ${o.status}`,'s')}
+
+async function send(){
+  const m=$('msg').value.trim();if(!m)return;if(!token)return add('Log in first.');
+  $('msg').value='';add(m,'u');
+  const rd=(await api('/api/chat',{message:m})).body.getReader(),dec=new TextDecoder();let buf='';
+  for(;;){
+    const{value,done}=await rd.read();if(done)break;
+    buf+=dec.decode(value,{stream:true});const parts=buf.split('\n\n');buf=parts.pop();
+    for(const p of parts){
+      if(!p.startsWith('data: '))continue;
+      const e=JSON.parse(p.slice(6));
+      if(e.type==='tool')addTool(e);
+      else if(e.type==='order')streamOrder(e.order_id);
+      else add(e.text);
+      cart();
+    }
+  }
+}
+$('msg').onkeydown=e=>{if(e.key==='Enter')send()};
+</script>
