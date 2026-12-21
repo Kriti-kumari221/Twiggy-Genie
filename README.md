@@ -16,12 +16,12 @@ python evals.py             # server must be running with LLM configured; writes
 In MCP Inspector choose Streamable HTTP, URL `http://localhost:8000/mcp`, header `Authorization: Bearer <token>`.
 
 ## Eval results
-Ran `python evals.py` across 25 intents (`EVAL_LIMIT=25`) on `openai/gpt-oss-20b` (see [EVALS.md](EVALS.md)):
-- **Model:** `openai/gpt-oss-20b` (Groq)
-- **Success:** `15/25`
+Ran `python evals.py` across 25 intents (`EVAL_LIMIT=25`) on `gemini-2.5-flash` (see [EVALS.md](EVALS.md)):
+- **Model:** `gemini-2.5-flash`
+- **Success:** `16/25`
 - **Constraint violations:** `0`
-- **Avg tool calls:** `1.3`
-- **Avg latency:** `17.8s` (includes Groq free-tier 429 retry backoff)
+- **Avg tool calls:** `2.7`
+- **Avg latency:** `11.9s`
 - **Cost:** `$0.0000` (`PRICE_IN`/`PRICE_OUT` unset)
 
 ## Known limits
