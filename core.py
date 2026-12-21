@@ -91,13 +91,14 @@ STOP_WORDS = {"spicy", "veg", "vegetarian", "jain", "light", "lunch", "dinner", 
 
 def search(u, query="", cuisine="", max_price=None, min_rating=0, max_eta=None, min_spice=0, veg_only=False, limit=10):
     words = [w for w in query.lower().split() if w not in STOP_WORDS]
+    c_filter = "" if cuisine.lower().strip() in ("", "jain", "veg", "vegetarian") else cuisine.lower().strip()
     out = []
     for d in DISHES.values():
         r = RESTAURANTS[d["restaurant_id"]]
         haystack = f"{d['name']} {r['name']} {r['cuisine']}".lower()
         if (r["city"] != u["city"] or not is_open(r) or violation(u, d)
                 or not all(w in haystack for w in words)
-                or (cuisine and cuisine.lower() != r["cuisine"].lower())
+                or (c_filter and c_filter not in r["cuisine"].lower())
                 or (max_price is not None and d["price"] > max_price) or d["rating"] < min_rating
                 or (max_eta is not None and eta(u, d) > max_eta) or d["spice_level"] < min_spice
                 or (veg_only and d["veg_type"] != "veg")):

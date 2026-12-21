@@ -18,10 +18,10 @@ In MCP Inspector choose Streamable HTTP, URL `http://localhost:8000/mcp`, header
 ## Eval results
 Ran `python evals.py` across 25 intents (`EVAL_LIMIT=25`) on `gemini-2.5-flash` (see [EVALS.md](EVALS.md)):
 - **Model:** `gemini-2.5-flash`
-- **Success:** `16/25`
+- **Success:** `19/25`
 - **Constraint violations:** `0`
 - **Avg tool calls:** `2.7`
-- **Avg latency:** `11.9s`
+- **Avg latency:** `12.5s`
 - **Cost:** `$0.0000` (`PRICE_IN`/`PRICE_OUT` unset)
 
 ## Known limits

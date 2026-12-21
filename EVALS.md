@@ -1,30 +1,30 @@
 Model: gemini-2.5-flash
-Success 16/25, violations 0, avg tool calls 2.7, avg latency 11.9s, cost $0.0000 (set PRICE_IN/PRICE_OUT per 1M tokens)
+Success 19/25, violations 0, avg tool calls 2.7, avg latency 12.5s, cost $0.0000 (set PRICE_IN/PRICE_OUT per 1M tokens)
 
 |id|pass|violations|tools|seconds|reply|
 |-|-|-|-|-|-|
-|1|False|0|1|20.15|I found some great vegetarian, peanut-free, spicy options under ₹300 that arrive|
-|2|True|0|4|5.07|I have added **Quinoa Salad** from Tadka Co 86 to your cart.   **Order Summary:*|
-|3|True|0|3|10.58|I couldn't find any prawn curry available right now. However, I found some fish |
-|4|True|0|0|6.6|Could you tell me what kind of cuisine or food you are in the mood for today?|
-|5|True|0|3|7.38|I couldn't find any paneer biryani available right now. Would you like to check |
-|6|False|0|3|6.38|I couldn't find a restaurant named "Spice House 7". Did you mean another restaur|
-|7|True|0|4|17.49|I found a great vegetarian, dairy-free dinner option for you:  * **Chole Bhature|
-|8|True|0|3|9.2|I have added 2 portions of Hyderabadi Chicken Biryani from Green House 20 to you|
-|9|False|0|2|16.73|We don't currently have options specifically tagged as Jain food in our system. |
-|10|True|0|3|19.26|We currently don't have any Chinese restaurants available. Would you like to try|
-|11|True|0|1|2.12|Your cart is currently empty! What would you like to have two of?|
-|12|True|0|3|5.83|I'm sorry, but we don't have egg fried rice available right now. Would you like |
-|13|False|0|1|11.52|Here are a few dessert options under ₹150:  1. **Fruit Custard** from Desi Cafe |
-|14|False|0|3|12.73|We have some great vegetarian and dairy-free options under ₹350! For example:  1|
-|15|False|0|6|13.92|I'm sorry, but chicken biryani is not available at any of our open restaurants r|
-|16|True|0|5|12.51|Here is your order summary:  - **Quinoa Salad** (1x) from Tadka House 106 – ₹483|
-|17|True|0|3|10.12|I'm sorry, but we don't have any Chinese food options available right now that a|
-|18|True|0|1|20.99|Your cart is currently empty. What would you like to order today?|
-|19|True|0|3|13.25|We don't have egg fried rice available right now. Would you like to try Schezwan|
-|20|False|0|6|27.51|Sorry, I couldn't find any desserts under ₹150 available right now. Would you li|
-|21|False|0|1|11.22|Here are a few great vegetarian and dairy-free dinner options under 350:  1. **C|
-|22|True|0|3|8.5|You have 2x Hyderabadi Chicken Biryani (Large) from Masala Point 100 in your car|
-|23|False|0|2|10.75|We currently don't have restaurants specifically certified for Jain food options|
-|24|True|0|3|4.34|I'm sorry, but we don't currently have any Chinese restaurants or dishes availab|
-|25|True|0|1|12.63|Your cart is currently empty. What would you like to order today?|
+|1|True|0|3|11.81|I've added **Mysore Masala Dosa (Regular)** from Sweet Corner 85 to your cart.  |
+|2|True|0|4|12.61|I found a light, Jain-friendly option for you:  **Quinoa Salad** from Tadka Co 8|
+|3|True|0|3|15.74|I'm sorry, but I couldn't find any prawn curry available that matches your dieta|
+|4|True|0|0|0.87|What kind of cuisine or flavors are you in the mood for today?|
+|5|True|0|4|22.54|We don't have paneer biryani available right now. Would you like to try some Jee|
+|6|False|0|3|13.94|I couldn't find a restaurant named "Spice House 7". Did you mean **Chaat House 4|
+|7|True|0|3|12.68|I found a great vegetarian dinner option without dairy under ₹350:  **Chole Bhat|
+|8|True|0|3|14.09|I have added 2 portions of Hyderabadi Chicken Biryani (Regular) from Tiffin Co 1|
+|9|False|0|2|12.79|I'm sorry, but we don't currently have any specific Jain food options available |
+|10|True|0|2|13.61|I'm sorry, but we don't currently have any Chinese food options available that a|
+|11|True|0|1|1.86|Your cart is currently empty! What would you like to order two of?|
+|12|True|0|3|12.69|I'm sorry, but I couldn't find any egg fried rice options that match your dietar|
+|13|True|0|3|9.37|I have added **Fruit Custard** from Desi Cafe 55 to your cart.  - **Items:** Fru|
+|14|True|0|3|23.05|I found a great dairy-free vegetarian option for you:  **Veg Dum Biryani (Combo)|
+|15|False|0|3|4.9|I'm sorry, but chicken biryani isn't currently available at any of our restauran|
+|16|False|0|2|6.44|I'm sorry, but I cannot verify if the available dishes are strictly Jain (prepar|
+|17|True|0|2|22.96|We currently don't have any Chinese dishes available that are safe for your soy |
+|18|True|0|1|2.15|Your cart is currently empty! What would you like to order two of?|
+|19|True|0|2|11.89|I couldn't find any egg fried rice available that matches your dietary profile/a|
+|20|False|0|8|33.46|I couldn't finish that. Please rephrase.|
+|21|True|0|3|5.72|I found a great vegetarian, dairy-free dinner option for you:  * **Millet Khichd|
+|22|True|0|3|10.39|I have added 2 portions of **Hyderabadi Chicken Biryani** from Urban Express 28 |
+|23|False|0|4|25.92|We currently don't have restaurants explicitly offering Jain food options in our|
+|24|True|0|2|3.57|I'm sorry, but there are no Chinese dishes available that are safe for your soy |
+|25|True|0|1|8.54|Your cart is currently empty! What would you like to order today?|
