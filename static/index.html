@@ -32,8 +32,15 @@ aside{border-left:3px solid var(--a);padding-left:16px}
 <main>
   <section>
     <div id="log" aria-live="polite"></div>
-    <div style="display:flex;gap:6px;margin-top:8px">
-      <input id="msg" placeholder="Spicy veg under ₹300 in 30 mins" style="flex:1">
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0">
+      <button class="sec" onclick="quick('Suggest something good for right now')">Time-of-day pick</button>
+      <button class="sec" onclick="quick('Kuch teekha veg ₹300 ke andar order karo')">Hinglish</button>
+      <button class="sec" onclick="quick('Make it two')">Make it two</button>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:4px">
+      <input id="msg" placeholder="Spicy veg under ₹300 in 30 mins (or use mic)" style="flex:1">
+      <button class="sec" id="mic" onclick="listen()" title="Voice input">🎤</button>
+      <button class="sec" id="spk" onclick="tts=!tts;this.style.opacity=tts?1:.45" title="Speak replies" style="opacity:.45">🔊</button>
       <button onclick="send()">Send</button>
     </div>
   </section>
@@ -44,8 +51,12 @@ aside{border-left:3px solid var(--a);padding-left:16px}
   </aside>
 </main>
 <script>
-let token, activeOrder;
+let token, activeOrder, tts=false;
 const $=id=>document.getElementById(id);
+const speak=(t)=>{if(tts&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(t.replace(/[*#`_]/g,'')))}};
+const quick=(t)=>{$('msg').value=t;send()};
+function listen(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return add('Voice input not supported in this browser.');
+  const r=new SR();r.lang='en-IN';$('mic').textContent='⏺';r.onresult=e=>{$('msg').value=e.results[0][0].transcript;send()};r.onend=()=>{$('mic').textContent='🎤'};r.start()}
 const add=(t,c)=>{const p=document.createElement('p');p.textContent=t;p.className='msg '+(c||'');$('log').append(p);$('log').scrollTop=1e9};
 const addTool=(e)=>{const d=document.createElement('details');d.className='t';const s=document.createElement('summary');s.textContent=`Tool: ${e.name} ${e.args||''}`;const pre=document.createElement('pre');pre.textContent=e.result||'';d.append(s,pre);$('log').append(d);$('log').scrollTop=1e9};
 const api=(u,b)=>fetch(u,{method:b?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:b&&JSON.stringify(b)});
@@ -100,7 +111,7 @@ async function send(){
       const e=JSON.parse(p.slice(6));
       if(e.type==='tool')addTool(e);
       else if(e.type==='order')streamOrder(e.order_id);
-      else add(e.text);
+      else{add(e.text);speak(e.text)}
       cart();
     }
   }
