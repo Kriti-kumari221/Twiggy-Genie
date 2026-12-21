@@ -32,7 +32,7 @@ def me(ctx: Context):
 @mcp.tool()
 def search_restaurants(ctx: Context, query: str = "", cuisine: str = "", max_price: int | None = None,
                        min_rating: float = 0, max_eta: int | None = None, min_spice: int = 0, veg_only: bool = False) -> Results:
-    """Search open restaurants' dishes in the user's city, already filtered for their diet and allergens."""
+    """Search open restaurants' dishes in the user's city, already filtered for their diet and allergens. Leave query empty unless searching a specific dish, restaurant, or cuisine name (use min_spice, veg_only, max_price, max_eta for filters)."""
     return Results(dishes=core.search(me(ctx), query, cuisine, max_price, min_rating, max_eta, min_spice, veg_only))
 @mcp.tool()
 def get_menu(ctx: Context, restaurant_id: str) -> Menu:

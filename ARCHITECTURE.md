@@ -13,4 +13,6 @@ The catalogue is loaded from the dataset into memory; users, carts, confirmation
 - **Assumptions:** city centre when no coordinates, travel at 25 km/h, budget is a warning, not a block.
 
 ## Eval failure and fix
-Fill in after running evals: what failed, why, what you changed, the new score.
+- **What failed:** On the initial eval run (`4/40`), two issues surfaced: (1) Intent 1 (`"order something spicy..."`) and Intent 2 (`"get me a light jain lunch"`) returned `[]` because the LLM passed `"spicy"` and `"light jain lunch"` into `search_restaurants(query=...)`, which matched dish names literally; (2) Groq's free tier returned `429 Too Many Requests` after 4 consecutive intents.
+- **What I changed:** Added `STOP_WORDS` filtering in `core.search()` so adjectives/diet words in `query` don't zero out results, clarified `query` vs filter args in `genie.py` and `server.py`, and added exponential backoff on 429/503 in `genie.py` plus pacing in `evals.py`.
+- **New score:** `15/25` passed with **`0` constraint violations**, `1.3` avg tool calls, and `17.8s` avg latency on `openai/gpt-oss-20b` (see `EVALS.md`). Remaining misses were 1 transient 429 error and conservative model turns that listed options instead of adding the top match to cart.

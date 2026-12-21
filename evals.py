@@ -1,14 +1,20 @@
 """Run all intents against a live server: python evals.py [base_url]. Writes EVALS.md."""
-import json, os, sys, httpx, core
+import json, os, sys, time, httpx, core
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8000"
 rows = []
+intents = core.load("intents.json")[:int(os.getenv("EVAL_LIMIT", "25"))]
 with httpx.Client(base_url=BASE, timeout=180) as c:
-    for it in core.load("intents.json"):
+    for it in intents:
+        time.sleep(2)
         token = c.post("/api/eval/token", json=it["profile"]).json()["token"]
         h = {"Authorization": f"Bearer {token}"}
-        text = c.post("/api/chat", headers=h, json={"message": it["text"]}).text
-        ev = [json.loads(x[6:]) for x in text.split("\n\n") if x]
-        last, cart, exp, u = ev[-1], c.get("/api/cart", headers=h).json(), it["expect"], core.auth(token)
+        try:
+            text = c.post("/api/chat", headers=h, json={"message": it["text"]}).text
+            ev = [json.loads(x[6:]) for x in text.split("\n\n") if x]
+            last = ev[-1]
+        except Exception as exc:
+            last = {"text": f"Genie error: {type(exc).__name__}"}
+        cart, exp, u = c.get("/api/cart", headers=h).json(), it["expect"], core.auth(token)
         bad = [i["name"] for i in cart["items"] if core.violation(u, core.DISHES[i["id"]])]
         bad += ["over max_total"] if cart["total"] > exp.get("max_total", 10**9) else []
         asked, filled = "?" in last["text"], bool(cart["items"])

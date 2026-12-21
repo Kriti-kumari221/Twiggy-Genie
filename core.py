@@ -87,8 +87,10 @@ def view_dish(u, d):
             "restaurant_id": r["id"], "restaurant": r["name"], "eta_minutes": eta(u, d)}
 
 # ---- catalogue ----
+STOP_WORDS = {"spicy", "veg", "vegetarian", "jain", "light", "lunch", "dinner", "breakfast", "food", "dish", "meal", "something", "cheap", "fast", "hot"}
+
 def search(u, query="", cuisine="", max_price=None, min_rating=0, max_eta=None, min_spice=0, veg_only=False, limit=10):
-    words = query.lower().split()
+    words = [w for w in query.lower().split() if w not in STOP_WORDS]
     out = []
     for d in DISHES.values():
         r = RESTAURANTS[d["restaurant_id"]]

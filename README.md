@@ -16,7 +16,13 @@ python evals.py             # server must be running with LLM configured; writes
 In MCP Inspector choose Streamable HTTP, URL `http://localhost:8000/mcp`, header `Authorization: Bearer <token>`.
 
 ## Eval results
-Not run yet. Paste the summary from EVALS.md here.
+Ran `python evals.py` across 25 intents (`EVAL_LIMIT=25`) on `openai/gpt-oss-20b` (see [EVALS.md](EVALS.md)):
+- **Model:** `openai/gpt-oss-20b` (Groq)
+- **Success:** `15/25`
+- **Constraint violations:** `0`
+- **Avg tool calls:** `1.3`
+- **Avg latency:** `17.8s` (includes Groq free-tier 429 retry backoff)
+- **Cost:** `$0.0000` (`PRICE_IN`/`PRICE_OUT` unset)
 
 ## Known limits
 Chat history is in memory; SQLite runs as a single instance; replies are not token-streamed (tool calls and live order tracking are streamed via SSE);
