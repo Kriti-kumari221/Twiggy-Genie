@@ -127,6 +127,17 @@ async def track_stream(oid: int, u=Depends(user)):
 @app.post("/api/orders/{oid}/cancel")
 def cancel(oid: int, u=Depends(user)): return core.cancel(u, oid)
 
+@app.post("/api/groups")
+def create_group(u=Depends(user)): return core.create_group(u)
+@app.get("/api/groups/{code}")
+def get_group(code: str): return core.get_group(code)
+@app.get("/api/groups/{code}/dishes")
+def group_dishes(code: str, query: str = ""): return core.group_dishes(code, query)
+@app.post("/api/groups/{code}/items")
+def add_group_item(code: str, b: dict = Body()): return core.add_group_item(code, b.get("member", ""), b["dish_id"], b.get("quantity", 1))
+@app.post("/api/groups/{code}/checkout")
+def checkout_group(code: str, u=Depends(user)): return core.checkout_group(u, code)
+
 @app.post("/api/chat")
 def chat(request: Request, b: dict = Body(), u=Depends(user)):
     url = str(request.base_url).rstrip("/") + "/mcp"

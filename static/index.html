@@ -50,8 +50,19 @@ aside{border-left:3px solid var(--a);padding-left:16px}
     <h2>Your cart</h2>
     <div id="cart">Empty</div>
     <div id="orders" hidden><h3>Live order</h3><div id="ord"></div></div>
+    <div id="grpbox" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--l)">
+      <h3>Group order</h3>
+      <div id="grpctl"><button class="sec" onclick="startGroup()">Start Group Link</button></div>
+      <div id="grp"></div>
+    </div>
   </aside>
 </main>
+<div id="joinbox" hidden style="margin-top:16px;padding:12px;border:1px solid var(--a);border-radius:8px">
+  <h3 id="jtitle">Join Group Order</h3>
+  <input id="jname" placeholder="Your name (e.g. Aman)">
+  <input id="jq" placeholder="Search dishes..." oninput="loadGroupDishes()">
+  <div id="jdishes" style="max-height:180px;overflow:auto;margin-top:6px"></div>
+</div>
 <script>
 let token, activeOrder, tts=false;
 const $=id=>document.getElementById(id);
@@ -130,4 +141,42 @@ async function send(){
   }
 }
 $('msg').onkeydown=e=>{if(e.key==='Enter')send()};
+
+let groupCode=new URLSearchParams(location.search).get('group');
+async function startGroup(){
+  if(!token)return add('Sign in or click Quick Demo first.');
+  const g=await(await api('/api/groups',{})).json();
+  if(!g.code)return add(g.error||'Could not start group');
+  groupCode=g.code;history.replaceState(null,'','?group='+groupCode);
+  renderGroup(g);loadGroupDishes();
+}
+async function refreshGroup(){
+  if(!groupCode)return;
+  const r=await fetch('/api/groups/'+groupCode);
+  if(r.ok)renderGroup(await r.json());
+}
+function renderGroup(g){
+  const url=location.origin+'/?group='+g.code;
+  $('grpctl').innerHTML=`<small>Share: <a href="${url}" target="_blank">${g.code}</a></small> <button class="sec" onclick="navigator.clipboard.writeText('${url}')">Copy</button>`+(token?` <button class="sec" onclick="checkoutGroup()">Load into Cart</button>`:'');
+  $('grp').innerHTML=g.items.length?g.items.map(i=>`<div class="row"><span><b>${i.member}</b>: ${i.qty}× ${i.name}</span><span>₹${i.price*i.qty}</span></div>`).join('')+`<b>Group Total ₹${g.total}</b>`:'<small>No items yet</small>';
+  $('joinbox').hidden=false;$('jtitle').textContent=`Group ${g.code} (${g.city} • ${g.diet})`;
+}
+async function loadGroupDishes(){
+  if(!groupCode)return;
+  const q=encodeURIComponent($('jq').value.trim());
+  const list=await(await fetch(`/api/groups/${groupCode}/dishes?query=${q}`)).json();
+  $('jdishes').innerHTML=Array.isArray(list)?list.slice(0,8).map(d=>`<div class="row"><span>${d.name} <small>(${d.restaurant} • ₹${d.price})</small></span><button class="sec" onclick="addGroup('${d.id}')">Add</button></div>`).join(''):'';
+}
+async function addGroup(did){
+  const member=$('jname').value.trim()||'Friend';
+  const r=await(await fetch(`/api/groups/${groupCode}/items`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({member,dish_id:did,quantity:1})})).json();
+  if(r.error)return alert(r.error);
+  renderGroup(r);loadGroupDishes();
+}
+async function checkoutGroup(){
+  const r=await(await api(`/api/groups/${groupCode}/checkout`,{})).json();
+  if(r.error)return add(r.error);
+  cart();add('Group order loaded into your cart! Say "preview" or "yes" to order.');
+}
+if(groupCode){refreshGroup();loadGroupDishes();setInterval(refreshGroup,4000)}
 </script>
