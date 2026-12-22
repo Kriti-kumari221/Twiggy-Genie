@@ -49,21 +49,6 @@ def test_order_lifecycle_and_user_isolation(monkeypatch):
         core.cancel(u2, o["order_id"])
     assert core.cancel(u1, o["order_id"])["status"] == "CANCELLED"
 
-def test_group_order_guardrails_and_checkout():
-    host = user(diet="veg", allergens=["peanut"], city="Bengaluru")
-    other = user(diet="veg", city="Bengaluru")
-    g = core.create_group(host)
-    safe_d = dish(host, lambda d: d["veg_type"] == "veg" and "peanut" not in d["allergens"])
-    bad_d = dish(host, lambda d: "peanut" in d["allergens"])
-    with pytest.raises(ValueError, match="blocked"):
-        core.add_group_item(g["code"], "Aman", bad_d["id"])
-    g = core.add_group_item(g["code"], "Aman", safe_d["id"], 2)
-    assert g["total"] == safe_d["price"] * 2
-    with pytest.raises(ValueError, match="host"):
-        core.checkout_group(other, g["code"])
-    c = core.checkout_group(host, g["code"])
-    assert c["total"] == safe_d["price"] * 2
-
 @pytest.mark.anyio
 async def test_eval_token_and_mcp_streamable_http(tmp_path):
     with socket.socket() as s:

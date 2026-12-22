@@ -25,8 +25,6 @@ CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, email TEXT UNIQUE, salt
 CREATE TABLE IF NOT EXISTS carts(user_id INTEGER, dish_id TEXT, qty INTEGER, PRIMARY KEY(user_id, dish_id));
 CREATE TABLE IF NOT EXISTS confirmations(id TEXT PRIMARY KEY, user_id INTEGER, cart TEXT, total INTEGER, expires REAL);
 CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY, user_id INTEGER, cart TEXT, total INTEGER, placed REAL, cancelled INTEGER DEFAULT 0);
-CREATE TABLE IF NOT EXISTS groups(code TEXT PRIMARY KEY, host_id INTEGER, city TEXT, restaurant_id TEXT, created REAL);
-CREATE TABLE IF NOT EXISTS group_items(code TEXT, member TEXT, dish_id TEXT, qty INTEGER, PRIMARY KEY(code, member, dish_id));
 """)
 sha = lambda s: hashlib.sha256(s.encode()).hexdigest()
 pw_hash = lambda pw, salt: hashlib.pbkdf2_hmac("sha256", pw.encode(), salt.encode(), 200_000).hex()
@@ -192,65 +190,3 @@ def past_preferences(u):
     if not orders: return ""
     summary = "; ".join(", ".join(f"{i['qty']}x {i['name']} ({i['restaurant']})" for i in o["items"]) for o in orders[:3])
     return f"User's recent orders: {summary}."
-
-# ---- group orders ----
-def _host_user(host_id):
-    row = one("SELECT id,profile FROM users WHERE id=?", host_id)
-    if not row: raise ValueError("group host not found")
-    return {"id": row[0], **json.loads(row[1])}
-
-def create_group(u):
-    code = secrets.token_hex(3).upper()
-    db.execute("INSERT INTO groups VALUES(?,?,?,?,?)", (code, u["id"], u["city"], None, time.time()))
-    return get_group(code)
-
-def get_group(code):
-    row = one("SELECT host_id,city,restaurant_id FROM groups WHERE code=?", code.upper())
-    if not row: raise ValueError("group not found")
-    host = _host_user(row[0])
-    rows = db.execute("SELECT member,dish_id,qty FROM group_items WHERE code=? ORDER BY member,dish_id", (code.upper(),)).fetchall()
-    items = [{**view_dish(host, DISHES[did]), "member": m, "qty": q} for m, did, q in rows if did in DISHES]
-    return {"code": code.upper(), "city": row[1], "restaurant_id": row[2], "diet": host["diet"],
-            "allergens": host["allergens"], "items": items, "total": sum(i["price"] * i["qty"] for i in items)}
-
-def group_dishes(code, query=""):
-    g = get_group(code)
-    host = _host_user(one("SELECT host_id FROM groups WHERE code=?", g["code"])[0])
-    dishes = search(host, query=query, limit=20)
-    return [d for d in dishes if not g["restaurant_id"] or d["restaurant_id"] == g["restaurant_id"]]
-
-def add_group_item(code, member, dish_id, qty=1):
-    code = code.upper()
-    member = (member or "").strip()[:30]
-    if not member: raise ValueError("member name is required")
-    if not 0 <= qty <= 50: raise ValueError("quantity must be 0 to 50")
-    row = one("SELECT host_id,restaurant_id FROM groups WHERE code=?", code)
-    if not row: raise ValueError("group not found")
-    host = _host_user(row[0])
-    if qty:
-        d = check_dish(host, dish_id)
-        if row[1] and d["restaurant_id"] != row[1]:
-            raise ValueError(f"group order is locked to {RESTAURANTS[row[1]]['name']}")
-        if not row[1]:
-            db.execute("UPDATE groups SET restaurant_id=? WHERE code=?", (d["restaurant_id"], code))
-        db.execute("INSERT OR REPLACE INTO group_items VALUES(?,?,?,?)", (code, member, dish_id, qty))
-    else:
-        db.execute("DELETE FROM group_items WHERE code=? AND member=? AND dish_id=?", (code, member, dish_id))
-        if not one("SELECT 1 FROM group_items WHERE code=?", code):
-            db.execute("UPDATE groups SET restaurant_id=NULL WHERE code=?", (code,))
-    return get_group(code)
-
-def checkout_group(u, code):
-    code = code.upper()
-    row = one("SELECT host_id FROM groups WHERE code=?", code)
-    if not row: raise ValueError("group not found")
-    if row[0] != u["id"]: raise ValueError("only the group host can checkout")
-    g = get_group(code)
-    if not g["items"]: raise ValueError("group order is empty")
-    totals = {}
-    for i in g["items"]:
-        totals[i["id"]] = totals.get(i["id"], 0) + i["qty"]
-    db.execute("DELETE FROM carts WHERE user_id=?", (u["id"],))
-    for did, q in totals.items():
-        add_to_cart(u, did, q)
-    return cart(u)

@@ -26,7 +26,7 @@ Ran `python evals.py` across 25 intents (`EVAL_LIMIT=25`) on `gemini-2.5-flash` 
 
 ## Bonus & Good-to-Have Features
 - **G1 / G2 / G3:** Collapsible tool-call trace, past-order preference memory, and live SSE order status tracking (`/api/orders/{oid}/stream`).
-- **Bonus:** Voice ordering (speech-to-text mic + text-to-speech replies via Web Speech API), Hinglish support, IST mealtime-aware suggestions, and Group Orders via a shared `/?group=CODE` link.
+- **Bonus:** Voice ordering (speech-to-text mic + text-to-speech replies via Web Speech API), Hinglish support, and IST mealtime-aware suggestions.
 
 ## Known limits
 Chat history is in memory; SQLite runs as a single instance; replies are not token-streamed (tool calls and live order tracking are streamed via SSE);
