@@ -132,6 +132,8 @@ def chat(request: Request, b: dict = Body(), u=Depends(user)):
     url = str(request.base_url).rstrip("/") + "/mcp"
     prefs = core.past_preferences(u)
     return StreamingResponse(genie.sse(url, request.headers["authorization"], u["id"], b["message"], prefs), media_type="text/event-stream")
+@app.get("/health")
+def health(): return {"status": "ok", "restaurants": len(core.RESTAURANTS), "dishes": len(core.DISHES)}
 @app.get("/")
 def home(): return FileResponse(core.ROOT / "static" / "index.html")
 app.mount("/", mcp_app)

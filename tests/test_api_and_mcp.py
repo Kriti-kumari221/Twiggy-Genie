@@ -64,6 +64,8 @@ async def test_eval_token_and_mcp_streamable_http(tmp_path):
         async with httpx.AsyncClient(base_url=base, timeout=10) as client:
             for _ in range(30):
                 try:
+                    h = await client.get("/health")
+                    assert h.status_code == 200 and h.json()["restaurants"] == 120
                     r = await client.post("/api/eval/token", json={"diet": "veg", "allergens": ["peanut"], "city": "Bengaluru", "budget": 500})
                     if r.status_code == 200:
                         token = r.json()["token"]

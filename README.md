@@ -30,6 +30,16 @@ Order food from any MCP assistant or the built-in Genie web chat.
     -d '{"diet":"veg","allergens":["peanut"],"city":"Pune","budget":500}'
   ```
 - **MCP Inspector / Client:** Choose **Streamable HTTP**, URL `http://localhost:8000/mcp` (or `https://twiggy-genie-2cf8.onrender.com/mcp`), header `Authorization: Bearer <token>`.
+  ```json
+  {
+    "mcpServers": {
+      "twiggy-genie": {
+        "url": "https://twiggy-genie-2cf8.onrender.com/mcp",
+        "headers": { "Authorization": "Bearer <token>" }
+      }
+    }
+  }
+  ```
 
 ## Feature Status
 | Area | Status | Notes |
