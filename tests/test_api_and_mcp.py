@@ -49,6 +49,27 @@ def test_order_lifecycle_and_user_isolation(monkeypatch):
         core.cancel(u2, o["order_id"])
     assert core.cancel(u1, o["order_id"])["status"] == "CANCELLED"
 
+def test_order_simulator_steps_and_late_cancel(monkeypatch):
+    u = user()
+    d = dish(u, lambda d: d["veg_type"] == "veg")
+    core.add_to_cart(u, d["id"], 2)
+    assert core.add_to_cart(u, d["id"], 0)["items"] == []  # 0 removes item
+    core.add_to_cart(u, d["id"], 1)
+    cid = core.preview(u)["confirmation_id"]
+    now = 1_700_000_000.0
+    monkeypatch.setattr(core.time, "time", lambda: now)
+    o = core.place(u, cid)
+    assert o["status"] == "PLACED"
+    monkeypatch.setenv("SIM_STEP", "10")
+    monkeypatch.setattr(core.time, "time", lambda: now + 10)
+    assert core.track(u, o["order_id"])["status"] == "ACCEPTED"
+    monkeypatch.setattr(core.time, "time", lambda: now + 20)
+    assert core.track(u, o["order_id"])["status"] == "PREPARING"
+    with pytest.raises(ValueError, match="too late"):
+        core.cancel(u, o["order_id"])
+    monkeypatch.setattr(core.time, "time", lambda: now + 40)
+    assert core.track(u, o["order_id"])["status"] == "DELIVERED"
+
 @pytest.mark.anyio
 async def test_eval_token_and_mcp_streamable_http(tmp_path):
     with socket.socket() as s:
