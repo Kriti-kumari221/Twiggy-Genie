@@ -54,12 +54,14 @@ Order food from any MCP assistant or the built-in Genie web chat.
 | **Bonus** | Done | Voice ordering (mic + TTS), Hinglish support, IST mealtime suggestions |
 
 ## Eval Results
-Ran `python evals.py` across 25 intents (`EVAL_LIMIT=25`) on `gemini-2.5-flash` (see [EVALS.md](EVALS.md)):
-- **Model:** `gemini-2.5-flash`
-- **Success:** `22/25`
-- **Constraint violations:** `0`
-- **Avg tool calls:** `2.6`
-- **Avg latency:** `14.3s`
+Ran `python evals.py` across 25 intents (`EVAL_LIMIT=25`). Switching from Groq to `gemini-2.5-flash` (plus search stop-word/cuisine fixes) improved pass rate from `15/25` to **`22/25`** with **`0` constraint violations** across all runs:
+
+| Model | Provider | Pass | Violations | Avg Tools | Avg Latency | Notes |
+|---|---|---:|---:|---:|---:|---|
+| `openai/gpt-oss-120b` | Groq | 2/25 | 0 | 0.0 | 2.5s | Hit free-tier `429` rate limits on 23/25 intents |
+| `openai/gpt-oss-20b` | Groq | 15/25 | 0 | 1.3 | 17.8s | Rate-limit backoff + listed options instead of adding to cart |
+| **`gemini-2.5-flash`** | **Gemini** | **22/25** | **0** | **2.6** | **14.3s** | **Selected for production** (see [EVALS.md](EVALS.md)) |
+
 - **Cost:** `$0.0000` (`PRICE_IN`/`PRICE_OUT` unset)
 
 ## AI Usage Log
